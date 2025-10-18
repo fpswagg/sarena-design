@@ -1,0 +1,224 @@
+body {
+    background-color: #333;
+    color: #fff;
+    font-family: 'Arial', sans-serif;
+    font-weight: 300;
+    margin: 0;
+    padding: 0;
+}
+
+img {
+    width: 200px;
+    aspect-ratio: 1;
+    border: 1px solid white;
+}
+
+svg {
+    fill: #fff;
+    width: 100px;
+    height: 100px;
+}
+
+button {
+    background-color: #4CAF50; /* Green */
+    border: 1px solid white;
+    color: white;
+    padding: 7px 16px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: bold;
+    margin: 4px 2px;
+    cursor: pointer;
+    border-radius: 6px;
+
+    transition-property: color background-color border-color;
+    transition-duration: 0.4s;
+}
+
+button:hover {
+    background-color: white;
+    color: black;
+    border-color: #4CAF50;
+}
+
+details {
+    width: 100%;
+    text-align: center;
+    display: grid;
+    grid-template-rows: auto auto;
+}
+
+summary {
+    display: inline;
+    width: fit-content;
+    background-color: darkslateblue;
+    border: 1px solid lightgray;
+    color: lightgray;
+    /* width: 200px; */
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    font-size: 16px;
+    margin: 4px auto;
+    cursor: pointer;
+    border-radius: 6px;
+
+    transition-property: color, background-color, border-color;
+    transition-duration: 0.4s;
+}
+
+summary:hover {
+    background-color: lightgray;
+    color: black;
+    border-color: darkslateblue;
+}
+
+.component-add {
+    background-color: darkgreen;
+    border: 1px solid lightgray;
+    color: lightgray;
+    width: 200px;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    font-size: 12px;
+    margin: 4px auto;
+    cursor: pointer;
+    border-radius: 6px;
+    display: inline;
+
+    transition-property: color, background-color, border-color;
+    transition-duration: 0.4s;
+}
+
+.component-add:hover {
+    background-color: lightgray;
+    color: black;
+    border-color: darkgreen;
+}
+
+.components {
+    user-select: none;
+    /* width: 100%; */
+    display: flex;
+    /* flex-direction: column; */
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+    justify-content: center;
+}
+
+.component {
+    cursor: pointer;
+    padding: 20px;
+    /* margin: 10px 10px; */
+    border: 1px solid #4CAF50;
+    border-radius: 10px;
+    background-color: #444;
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    width: fit-content;
+    height: fit-content;
+}
+
+.component > .product-name {
+    
+}
+
+.component > .component-details {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.component-methods {
+    padding-top: 20px;
+    display: flex;
+    flex-direction: row;
+}
+
+.component:hover > button {
+    display: inline-block;
+}
+
+.component-images {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 10px;
+    gap: 10px;
+}
+
+.component-images img {
+    width: 200px;
+    aspect-ratio: 1;
+}
+
+.component-image {
+    width: 200px;
+    aspect-ratio: 1;
+    border: 1px solid #4CAF50;
+    margin: auto;
+}
+
+.wa-div {
+    position: fixed;
+    padding: 5px 10px;
+    background-color: #333;
+    z-index: 1000;
+    cursor: pointer;
+    opacity: 0.1;
+    inset: auto 10px 10px auto;
+    border: 1px solid white;
+    border-radius: 10px;
+    transition: all 0.4s;
+    text-align: center;
+}
+
+.wa-div:hover {
+    opacity: 0.75;
+}
+
+.wa-div:has(.wa-state.state-not-started) {
+    background-color: #333;
+}
+
+.wa-div:has(.wa-state.state-requesting-qr) {
+    background-color: darkkhaki;
+}
+
+.wa-div:has(.wa-state.state-ready) {
+    background-color: #4CAF50;
+}
+
+.wa-div:has(.wa-state.state-terminated) {
+    background-color: darkred;
+}
+
+.editor-div:has(*) {
+    background-color: #444;
+    padding: 10px;
+    margin: 10px;
+}
+
+.editor-div.view {
+    cursor: default;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 20px
+}
+.editor-div.view > *:first-child, .editor-div.view > *:last-child {
+    width: 100%;
+}
+
+.editor-div.view div {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.editor-div.view * {
+    text-align: center;
+}

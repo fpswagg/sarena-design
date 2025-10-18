@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools</title>
+    <style>
+        .multi-textarea {
+            border: 1px solid #ccc; 
+            outline: none;
+            padding: 10px; 
+            cursor: default; 
+            overflow-y: auto, visible;
+            position: relative;
+
+            width: 100px;
+            aspect-ratio: 1;
+        }
+
+        .multi-textarea * {
+            height: fit-content;
+            width: fit-content;
+        }
+
+        .multi-textarea .multi-span {
+            background-color: black;
+            color: white;
+            margin-right: 2px;
+            padding-left: 5px;
+            padding-right: 5px;
+            position: relative;
+            isolation: isolate;
+            cursor: pointer;
+        }
+
+        .multi-textarea .multi-span-btn {
+            position: static;
+            background: none;
+            border: none;
+            color: white;
+            margin: auto;
+            padding: 0 0 0 5px;
+            transition: opacity 0.4s;
+            cursor: pointer;
+        }
+
+        .multi-textarea .multi-span-btn:hover {
+            opacity: 0.75;
+        }
+
+        .multi-select {
+            z-index: 1000;
+            position: absolute;
+            overflow: hidden;
+            outline: none;
+            background-color: #ffffffb3;
+            border-color: #646464b3;
+            height: fit-content;
+        }
+
+    </style>
+</head>
+<body>
+    <div contenteditable="true" class="multi-textarea"></div>
+    <script>
+        class MultiTextArea {
+            static importantStart = `<select class="multi-select" contenteditable="false" multiple hidden></select><span hidden contenteditable="false">...</span>`;
+
+            constructor(element, getList) {
+                let multi = this;
+                this.element = element;
+                this.elementLastContent = "";
+                this.getList = getList;
+                element.addEventListener("input", 
+                    function (event) {
+                        multi.clearTrash();
+                        multi.questionSpan();
+                        multi.elementLastContent = event.target.innerText;
+                        
+                        let range = document.createRange();
+                        let selection = window.getSelection();
+                        range.selectNodeContents(multi.element);
+                        range.collapse(false);
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                    }
+                );
+                
+                multi.element.innerHTML = MultiTextArea.importantStart;
+                
+            }
+
+            questionSpan() {
+                let multi = this;
+                let select = this.element.querySelector('.multi-select');
+                
+                if (!select) {
+                    multi.fillDefaults();
+
+                    if (!(select = this.element.querySelector('.multi-select')))
+                        return;
+                }
+                let rawText = Array.from(this.element.childNodes)
+                    .filter(node => node.nodeType === Node.TEXT_NODE)
+                    .map(node => node.textContent)
+                    .join('').trim();
+                let spanTexts = Array.from(this.element.childNodes)
+                    .filter(node => (node.tagName === "SPAN") && !node.hidden)
+                    .map(node => node.childNodes[0].data);
+                    
+                let list_ = this.getList().filter(li=>!spanTexts.includes(li)).filter(x=>x.toLowerCase().includes(rawText.toLowerCase()));
+                
+                if (list_.length <= 0) {
+                    select.hidden = true;
+                    return;
+                }
+
+                select.innerHTML = "";
+
+                for (let elt of list_) {
+                    let option = document.createElement('option');
+                    option.innerText = elt;
+                    select.appendChild(option);
+                }
+
+                select.addEventListener('input', 
+                    function (event) {
+                        const option = [...event.target.querySelectorAll("option")].find(option=>option.selected);
+
+                        if (option) {
+                            multi.addSpan(option.innerText);
+                            Array.from(multi.element.childNodes)
+                            .filter(node => node.nodeType === Node.TEXT_NODE)
+                            .forEach(node=>node.textContent = "");
+                            option.remove();
+                            select.hidden = true;
+                        }
+                    }
+                );
+                
+                this.select = select;
+
+                let selection = window.getSelection();
+                let range = selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+                if (!range) {
+                    select.hidden = true;
+                    return;
+                }
+                let rect = range.getBoundingClientRect();
+
+                select.hidden = rect.top==0;
+                select.style.top = `${rect.top + window.scrollY}px`;
+                select.style.left = `${rect.left + window.scrollX}px`;
+            }
+
+            fillDefaults() {
+                this.element.innerHTML = MultiTextArea.importantStart+this.element.innerHTML;
+            }
+
+            clearTrash() {
+                let mainNode;
+                let multi = this;
+
+                Array.from(this.element.childNodes)
+                .filter((node) => node.nodeType === Node.TEXT_NODE)
+                .forEach((node, i, { length }) => (i!=length-1) ? (node.textContent="") : (mainNode = node));
+
+                if (!mainNode) {
+                    alert();
+                    return;
+                }
+
+                multi.element.appendChild(mainNode);
+
+                Array.from(this.element.childNodes)
+                .filter((node) => node.tagName === "BR")
+                .forEach(node => node.remove());
+                
+                Array.from(this.element.childNodes)
+                .filter((node) => node.tagName === "DIV")
+                .forEach((node, i) => {
+                    if (i == 0) {
+                        multi.addSpan(mainNode.textContent);
+                        mainNode.textContent = "";
+                    }
+
+                    mainNode.textContent+=node.innerText;
+                    node.remove();
+                });
+            }
+
+            addSpan(content) {
+                content = content.trim();
+
+                let spanTexts = Array.from(this.element.childNodes)
+                .filter(node => (node.tagName === "SPAN") && !node.hidden)
+                .map(node => node.childNodes[0].data);
+
+                if (spanTexts.some(x=>x.toLowerCase()===content))
+                    return;
+
+                let multi = this;
+                let element = document.createElement("span");
+                element.innerText = content;
+                element.classList = "multi-span";
+                element.contentEditable = false;
+                let closeBtn = document.createElement("button");
+                closeBtn.innerText = "x";
+                closeBtn.classList = "multi-span-btn";
+                closeBtn.addEventListener("click", event=>element.remove());
+                element.appendChild(closeBtn);
+                multi.element.appendChild(element);
+            }
+
+            add(content) {
+                this.element.innerHTML += content;
+            }
+        }
+
+        let list = ["Test 1", "Test 2"];
+
+        let multiElement = document.querySelector(".multi-textarea");
+        let multiInstance = new MultiTextArea(multiElement, ()=>list);
+    </script>
+</body>
+</html>
